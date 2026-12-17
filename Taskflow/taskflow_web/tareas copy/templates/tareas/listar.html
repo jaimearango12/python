@@ -1,0 +1,98 @@
+{% extends "tareas/base.html" %}
+
+{% block title %}Tareas | TaskFlow DevNova{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Tablero de seguimiento</p>
+        <h1>Lista de tareas</h1>
+    </div>
+    <a href="{% url 'crear' %}" class="btn btn-primary">+ Nueva tarea</a>
+</section>
+
+<form method="get" class="filters-bar">
+    <div class="filter-group">
+        <label for="sprint">Sprint</label>
+        <input
+            type="text"
+            id="sprint"
+            name="sprint"
+            value="{{ sprint_filtro }}"
+            placeholder="Ej. Sprint 1"
+        >
+    </div>
+
+    <div class="filter-group">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+            <option value="">Todos</option>
+            {% for estado in estados_validos %}
+                <option value="{{ estado }}" {% if estado_filtro == estado %}selected{% endif %}>
+                    {{ estado }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-secondary">Filtrar</button>
+        <a href="{% url 'listar' %}" class="btn btn-ghost">Limpiar</a>
+    </div>
+</form>
+
+{% if tareas %}
+<div class="table-wrapper">
+    <table class="tasks-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Sprint</th>
+                <th>Departamento</th>
+                <th>Fecha límite</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tarea in tareas %}
+            <tr>
+                <td>#{{ tarea.id }}</td>
+                <td>
+                    <strong>{{ tarea.titulo }}</strong>
+                    {% if tarea.descripcion %}
+                        <p class="task-desc">{{ tarea.descripcion }}</p>
+                    {% endif %}
+                </td>
+                <td>{{ tarea.sprint }}</td>
+                <td>{{ tarea.departamento }}</td>
+                <td>{{ tarea.fecha_limite }}</td>
+                <td>
+                    <span class="badge badge-{{ tarea.estado|slugify }}">
+                        {{ tarea.estado }}
+                    </span>
+                </td>
+                <td class="actions-cell">
+                   <form method="post" action="{% url 'cambiar_estado' tarea.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-secondary">Cambiar estado</button>
+                    </form>
+
+                    <form method="post" action="{% url 'eliminar_tarea' tarea.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No hay tareas que coincidan con el filtro seleccionado.</p>
+    <a href="{% url 'crear' %}" class="btn btn-primary">Crear una tarea</a>
+</div>
+{% endif %}
+{% endblock %}

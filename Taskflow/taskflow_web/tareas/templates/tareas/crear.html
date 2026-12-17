@@ -1,0 +1,91 @@
+{% extends "tareas/base.html" %}
+
+{% block title %}Nueva tarea | TaskFlow{% endblock %}
+
+{% block content %}
+<h2>Nueva tarea</h2>
+
+{% if error %}
+    <p class="error-msg">{{ error }}</p>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <div>
+        <label for="id_titulo">Título:</label>
+        <input id="id_titulo" type="text" name="titulo" placeholder="Ej. Configurar autenticación" required>
+    </div>
+
+    <div>
+        <label for="id_descripcion">Descripción:</label>
+        <textarea id="id_descripcion" name="descripcion" rows="3"></textarea>
+    </div>
+
+    <div>
+        <label for="id_sprint">Sprint:</label>
+        <input id="id_sprint" type="text" name="sprint" placeholder="Ej. Sprint 1">
+    </div>
+
+    <div>
+        <label for="id_departamento">Departamento:</label>
+        <select id="id_departamento" name="departamento" required>
+            {% if departamentos %}
+                {% for valor, etiqueta in departamentos %}
+                    <option value="{{ valor }}">{{ etiqueta }}</option>
+                {% endfor %}
+            {% else %}
+                <option value="Backend">Backend</option>
+                <option value="Frontend">Frontend</option>
+                <option value="QA">QA</option>
+                <option value="DevOps">DevOps</option>
+                <option value="Producto">Producto</option>
+            {% endif %}
+        </select>
+    </div>
+
+    <div>
+        <label for="id_fecha_limite">Fecha límite:</label>
+        <input
+            id="id_fecha_limite"
+            type="date"
+            name="fecha_limite"
+            {% if fecha_minima %}min="{{ fecha_minima }}"{% endif %}
+            required
+        >
+    </div>
+
+    <div>
+        <label for="id_estado">Estado:</label>
+        <select id="id_estado" name="estado">
+            {% for valor, etiqueta in estados %}
+                <option value="{{ valor }}">{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label for="id_grupo">Grupo (1:N):</label>
+        <select id="id_grupo" name="grupo_id">
+            <option value="">-- Sin grupo --</option>
+            {% for g in grupos %}
+                <option value="{{ g.id }}">{{ g.nombre }} ({{ g.jornada }})</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <fieldset style="margin: 0.75rem 0;">
+        <legend>Trimestres / Sprints (N:M):</legend>
+        {% for tri in trimestres %}
+            <label style="display: block;">
+                <input type="checkbox" name="trimestres" value="{{ tri.id }}">
+                {{ tri.nombre }} ({{ tri.estado }})
+            </label>
+        {% empty %}
+            <em>Crea primero un trimestre o sprint en la pestaña Grupos &amp; Sprints.</em>
+        {% endfor %}
+    </fieldset>
+
+    <button type="submit">Guardar tarea</button>
+</form>
+{% endblock %}

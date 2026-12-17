@@ -1,0 +1,58 @@
+{% extends "tareas/base.html" %}
+{% load static %}
+
+{% block title %}Panel Frontend | TaskFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Consulta rápida</p>
+        <h2>Panel Frontend (API REST + JS)</h2>
+    </div>
+</div>
+
+<div id="mensaje-api"></div>
+
+<div class="filters-bar">
+    <div class="filter-group">
+        <label for="js-buscar">Buscar (título o sprint)</label>
+        <input id="js-buscar" type="text" placeholder="Ej. sp-01, ejemplo, API...">
+    </div>
+
+    <div class="filter-group">
+        <label for="js-filtro-estado">Estado</label>
+        <select id="js-filtro-estado">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En proceso">En proceso</option>
+            <option value="Completada">Completada</option>
+        </select>
+    </div>
+
+    <div class="filter-actions">
+        <button id="js-btn-cargar" type="button" class="btn btn-primary btn-sm">Buscar</button>
+        <button id="js-btn-limpiar" type="button" class="btn btn-ghost btn-sm">Limpiar</button>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <table class="tasks-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Sprint</th>
+                <th>Departamento</th>
+                <th>Fecha límite</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-tareas-body"></tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'tareas/app_frontend.js' %}"></script>
+{% endblock %}

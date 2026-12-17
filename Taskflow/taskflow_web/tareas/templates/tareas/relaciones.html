@@ -1,0 +1,103 @@
+{% extends "tareas/base.html" %}
+{% load static %}
+
+{% block content %}
+<h2>Panel Relacional Interactivo — Grupos (1:N) y Trimestres (N:M)</h2>
+<div id="mensaje-rel"></div>
+
+<style>
+  .rel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+  .rel-card { border: 1px solid #334155; border-radius: 10px; padding: 1rem; background: #1e293b; color: #e2e8f0; }
+  .dual-box { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; margin: 1rem 0; }
+  .dual-col { border: 1px solid #334155; border-radius: 8px; overflow: hidden; background: #0f172a; }
+  .dual-col-head { background: #1e3a8a; color: #f8fafc; padding: 0.5rem 0.75rem; font-weight: 600; }
+  .dual-col-head.chosen { background: #0f766e; }
+  .dual-col input[type="search"] { width: 100%; box-sizing: border-box; padding: 0.45rem 0.6rem; border: none; border-bottom: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+  .dual-select { width: 100%; min-height: 220px; box-sizing: border-box; padding: 0.45rem 0.6rem; border: none; background: #0f172a; color: #e2e8f0; }
+  .dual-actions { display: flex; flex-direction: column; gap: 0.6rem; align-items: center; }
+  .dual-btn { padding: 0.5rem 0.85rem; border-radius: 999px; border: 1px solid #475569; background: #334155; color: #f8fafc; cursor: pointer; font-weight: 700; }
+  .dual-btn:hover { background: #475569; }
+  .dual-foot { padding: 0.4rem 0.6rem; text-align: center; border-top: 1px solid #334155; background: #1e293b; }
+  @media (max-width: 768px) { .rel-grid, .dual-box { grid-template-columns: 1fr; } }
+</style>
+
+<div class="rel-grid">
+  <section class="rel-card">
+    <h3>1. Crear Grupo y asignar Tarea (1:N)</h3>
+    <form id="form-crear-grupo">
+      <input id="grupo-nombre" type="text" placeholder="Ej. Backend / Sprint 1" required>
+      <input id="grupo-jornada" type="text" placeholder="Jornada / Turno (General)">
+      <button type="submit">+ Crear Grupo</button>
+    </form>
+    <hr>
+    <form id="form-asignar-grupo">
+      <label>Grupo: <select id="sel-grupo-1n"></select></label>
+      <label>Tarea: <select id="sel-tarea-1n"></select></label>
+      <button type="submit">Asignar Grupo (PATCH)</button>
+    </form>
+  </section>
+
+  <section class="rel-card">
+    <h3>2. Crear nuevo Trimestre (N:M)</h3>
+    <form id="form-crear-trimestre">
+      <input id="tri-nombre" type="text" placeholder="Ej. Trimestre 1" required>
+      <input id="tri-inicio" type="date">
+      <input id="tri-fin" type="date">
+      <select id="tri-estado">
+        <option value="programado">Programado</option>
+        <option value="en_curso" selected>En curso</option>
+        <option value="cerrado">Cerrado</option>
+      </select>
+      <button type="submit">+ Crear Trimestre</button>
+    </form>
+  </section>
+</div>
+
+<section class="rel-card" style="margin-bottom: 1.5rem;">
+  <h3>3. Asociar Tareas con Trimestre (Doble Select Múltiple)</h3>
+  <form id="form-asociar-trimestre">
+    <label>Trimestre: <select id="sel-trimestre-m2m"></select></label>
+    <label>Filtrar disponibles por Grupo: <select id="filtro-grupo-m2m"></select></label>
+
+    <div class="dual-box">
+      <div class="dual-col">
+        <div class="dual-col-head">Tareas disponibles</div>
+        <input id="buscar-disponibles" type="search" placeholder="Filtrar tareas disponibles...">
+        <select id="select-disponibles" multiple size="8" class="dual-select"></select>
+        <div class="dual-foot">
+          <button type="button" id="btn-agregar-todos" class="dual-btn">Elegir todos -&gt;</button>
+        </div>
+      </div>
+
+      <div class="dual-actions">
+        <button type="button" id="btn-agregar" class="dual-btn" title="Agregar al trimestre">-&gt;</button>
+        <button type="button" id="btn-remover" class="dual-btn" title="Remover del trimestre">&lt;-</button>
+      </div>
+
+      <div class="dual-col">
+        <div class="dual-col-head chosen">Tareas elegidas en el Trimestre</div>
+        <input id="buscar-asignados" type="search" placeholder="Filtrar tareas elegidas...">
+        <select id="select-asignados" multiple size="8" class="dual-select"></select>
+        <div class="dual-foot">
+          <button type="button" id="btn-remover-todos" class="dual-btn">&lt;- Remover todos</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit">Guardar matrícula del Trimestre (PATCH)</button>
+  </form>
+</section>
+
+<div class="rel-grid">
+  <section class="rel-card">
+    <h3>Vista en vivo OneToMany (Grupo -&gt; tareas)</h3>
+    <div id="resumen-grupos"></div>
+  </section>
+  <section class="rel-card">
+    <h3>Vista en vivo ManyToMany (Trimestre -&gt; tareas)</h3>
+    <div id="resumen-trimestres"></div>
+  </section>
+</div>
+
+<script src="{% static 'tareas/relaciones_frontend.js' %}"></script>
+{% endblock %}

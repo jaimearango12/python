@@ -1,0 +1,258 @@
+{% extends "tareas/base.html" %}
+
+{% block title %}Lista de tareas | TaskFlow{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Tablero principal</p>
+        <h2>Lista de tareas</h2>
+    </div>
+    <a href="{% url 'crear' %}" class="btn btn-primary">+ Nueva tarea</a>
+</div>
+
+<section class="mini-stats" style="margin-bottom: 1.5rem;">
+    <div class="mini-stat-item">
+        <span class="mini-label">Total</span>
+        <strong class="mini-value">{{ total }}</strong>
+    </div>
+    <div class="mini-stat-item">
+        <span class="mini-label">Pendientes</span>
+        <strong class="mini-value">{{ pendientes }}</strong>
+    </div>
+    <div class="mini-stat-item">
+        <span class="mini-label">En proceso</span>
+        <strong class="mini-value">{{ en_proceso }}</strong>
+    </div>
+    <div class="mini-stat-item">
+        <span class="mini-label">Completadas</span>
+        <strong class="mini-value">{{ completadas }}</strong>
+    </div>
+</section>
+
+<form method="get" class="filters-bar">
+    <div class="filter-group">
+        <label for="filtro_grupo">Grupo</label>
+        <select id="filtro_grupo" name="grupo" onchange="this.form.submit()">
+            <option value="">Todos los grupos</option>
+            {% for g in grupos %}
+                <option value="{{ g.id }}" {% if grupo_activo == g.id|stringformat:"s" %}selected{% endif %}>
+                    {{ g.nombre }} ({{ g.jornada }})
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="filtro_estado">Estado</label>
+        <select id="filtro_estado" name="estado" onchange="this.form.submit()">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente" {% if estado_activo == "Pendiente" %}selected{% endif %}>Pendiente</option>
+            <option value="En proceso" {% if estado_activo == "En proceso" %}selected{% endif %}>En proceso</option>
+            <option value="Completada" {% if estado_activo == "Completada" %}selected{% endif %}>Completada</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="filtro_sprint">Sprint</label>
+        <input
+            id="filtro_sprint"
+            type="text"
+            name="sprint"
+            value="{{ sprint_activo }}"
+            placeholder="Ej. Sprint 1"
+        >
+    </div>
+
+    <div class="filter-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+        <a href="{% url 'listar' %}" class="btn btn-ghost btn-sm">Limpiar</a>
+    </div>
+</form>
+
+{% if tareas %}
+    <div class="table-wrapper">
+        <table class="tasks-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Título</th>
+                    <th>Sprint / Trimestres</th>
+                    <th>Grupo</th>
+                    <th>Departamento</th>
+                    <th>Fecha límite</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tarea in tareas %}
+                    <tr>
+                        <td>#{{ forloop.counter }}</td>
+                        <td>
+                            <strong>{{ tarea.titulo }}</strong>
+                            {% if tarea.descripcion %}
+                                <div class="task-desc">{{ tarea.descripcion }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if tarea.sprint %}
+                                <div>{{ tarea.sprint }}</div>
+                            {% endif %}
+                            {% for tri in tarea.trimestres.all %}
+                                <div class="task-desc">{{ tri.nombre }} ({{ tri.estado }})</div>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if tarea.grupo %}
+                                {{ tarea.grupo.nombre }}
+                            {% else %}
+                                <span class="task-desc">Sin grupo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ tarea.departamento }}</td>
+                        <td>{{ tarea.fecha_limite }}</td>
+                        <td>
+                            {% if tarea.estado == "Completada" %}
+                                <span class="badge badge-completada">{{ tarea.estado }}</span>
+                            {% elif tarea.estado == "En proceso" %}
+                                <span class="badge badge-en-proceso">{{ tarea.estado }}</span>
+                            {% else %}
+                                <span class="badge badge-pendiente">{{ tarea.estado }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions-cell">
+                            <form action="{% url 'cambiar_estado' tarea.pk %}" method="post" class="inline-form form-cambiar-estado">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Cambiar estado</button>
+                            </form>
+                            <form action="{% url 'eliminar' tarea.pk %}" method="post" class="inline-form form-eliminar-tarea">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No hay tareas registradas con este filtro.</p>
+        <a href="{% url 'crear' %}" class="btn btn-primary btn-sm">+ Crear tarea</a>
+    </div>
+{% endif %}
+
+<script>
+(function () {
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(";").shift();
+    return "";
+  }
+
+  function actualizarContadores() {
+    const badges = document.querySelectorAll(".tasks-table tbody .badge");
+    let pend = 0;
+    let proc = 0;
+    let comp = 0;
+
+    badges.forEach((b) => {
+      const txt = b.textContent.trim();
+      if (txt === "Completada") comp += 1;
+      else if (txt === "En proceso") proc += 1;
+      else pend += 1;
+    });
+
+    const stats = document.querySelectorAll(".mini-stats .mini-value");
+    if (stats.length >= 4) {
+      stats[0].textContent = String(badges.length);
+      stats[1].textContent = String(pend);
+      stats[2].textContent = String(proc);
+      stats[3].textContent = String(comp);
+    }
+  }
+
+  function aplicarEstadoEnFila(fila, nuevoEstado) {
+    const badge = fila.querySelector(".badge");
+    if (!badge) return;
+    badge.textContent = nuevoEstado;
+    badge.classList.remove("badge-completada", "badge-en-proceso", "badge-pendiente");
+    if (nuevoEstado === "Completada") {
+      badge.classList.add("badge-completada");
+    } else if (nuevoEstado === "En proceso") {
+      badge.classList.add("badge-en-proceso");
+    } else {
+      badge.classList.add("badge-pendiente");
+    }
+    actualizarContadores();
+  }
+
+  document.querySelectorAll("form.form-cambiar-estado").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const scrollY = window.scrollY;
+      const fila = form.closest("tr");
+      const badge = fila ? fila.querySelector(".badge") : null;
+      const actual = badge ? badge.textContent.trim() : "Pendiente";
+      const orden = ["Pendiente", "En proceso", "Completada"];
+      const siguiente = orden[(orden.indexOf(actual) + 1) % orden.length];
+
+      const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+      const token = (csrfInput && csrfInput.value) || getCookie("csrftoken");
+
+      const resp = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": token,
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: new FormData(form),
+      });
+
+      if (resp.redirected && resp.url.includes("/login")) {
+        window.location.href = resp.url;
+        return;
+      }
+
+      if (resp.ok && fila) {
+        aplicarEstadoEnFila(fila, siguiente);
+        requestAnimationFrame(() => window.scrollTo(0, scrollY));
+      }
+    });
+  });
+
+  document.querySelectorAll("form.form-eliminar-tarea").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const scrollY = window.scrollY;
+      const fila = form.closest("tr");
+
+      const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+      const token = (csrfInput && csrfInput.value) || getCookie("csrftoken");
+
+      const resp = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": token,
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: new FormData(form),
+      });
+
+      if (resp.redirected && resp.url.includes("/login")) {
+        window.location.href = resp.url;
+        return;
+      }
+
+      if (resp.ok && fila) {
+        fila.remove();
+        actualizarContadores();
+        requestAnimationFrame(() => window.scrollTo(0, scrollY));
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

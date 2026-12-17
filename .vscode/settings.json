@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./Taskflow/TF_termminal"
+    ],
+    "python.terminal.useEnvFile": true
+}

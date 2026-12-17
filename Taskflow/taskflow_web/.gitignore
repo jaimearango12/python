@@ -1,0 +1,23 @@
+# Entorno y secretos
+.env
+*.env
+!/.env.example
+
+# Python y Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+*.sqlite3-journal
+staticfiles/
+media/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# IDEs / sistema
+.vscode/
+.idea/
+.DS_Store

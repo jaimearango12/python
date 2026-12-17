@@ -1,0 +1,90 @@
+{% extends "tareas/base.html" %}
+
+{% block title %}Nueva tarea | TaskFlow DevNova{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Registro en DevNova</p>
+        <h1>Crear nueva tarea</h1>
+    </div>
+    <a href="{% url 'listar' %}" class="btn btn-ghost">Volver a la lista</a>
+</section>
+
+{% if error %}
+<div class="alert alert-error">
+    {{ error }}
+</div>
+{% endif %}
+
+<form method="post" class="task-form">
+    {% csrf_token %}
+
+    <div class="form-group">
+        <label for="titulo">Título</label>
+        <input
+            type="text"
+            id="titulo"
+            name="titulo"
+            value="{{ form_data.titulo|default:'' }}"
+            placeholder="Ej. Configurar endpoints de autenticación"
+            required
+        >
+    </div>
+
+    <div class="form-group">
+        <label for="descripcion">Descripción</label>
+        <textarea
+            id="descripcion"
+            name="descripcion"
+            rows="3"
+            placeholder="Detalles o criterios de aceptación..."
+        >{{ form_data.descripcion|default:'' }}</textarea>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="sprint">Sprint</label>
+            <input
+                type="text"
+                id="sprint"
+                name="sprint"
+                value="{{ form_data.sprint|default:'' }}"
+                placeholder="Ej. Sprint 1"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="departamento">Departamento</label>
+            <select id="departamento" name="departamento" required>
+                <option value="">Selecciona un departamento</option>
+                {% for dept in departamentos %}
+                    <option value="{{ dept }}" {% if form_data.departamento == dept %}selected{% endif %}>
+                        {{ dept }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+    <label for="fecha_limite">Fecha límite</label>
+    <input
+        type="text"
+        id="fecha_limite"
+        name="fecha_limite"
+        value="{{ form_data.fecha_limite|default:'' }}"
+        required
+    >
+        <small class="help-text">
+            Si el navegador muestra mes/día/año, ingresa primero el mes (01–12), luego el día y el año (se envía como AAAA-MM-DD).
+        </small>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Guardar tarea</button>
+        <a href="{% url 'listar' %}" class="btn btn-ghost">Cancelar</a>
+    </div>
+</form>
+{% endblock %}
